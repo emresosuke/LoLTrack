@@ -1,0 +1,8 @@
+{
+  "name": "lol-tab",
+  "version": "1.0.0",
+  "description": "LoL oyun içi tab ekranı + güncel yama meta build önerileri, telefondan izlenir",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "mock": "MOCK=1 node server.js" },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>LoL Tab</title>
+<style>
+  :root {
+    --bg: #0a0e14; --panel: #121822; --panel2: #18202c; --line: #243042; --text: #e6e9ef; --muted: #8a96a8;
+    --gold: #c8aa6e; --blue: #4aa3ff; --red: #ff5a5f; --good: #3ecf8e; --warn: #f5b942;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top) 12px calc(24px + env(safe-area-inset-bottom)); max-width: 760px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 0 10px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+  header h1 { font-size: 16px; margin: 0; letter-spacing: .5px; color: var(--gold); }
+  .clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; margin-left: auto; }
+  .pill { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 2px 8px; white-space: nowrap; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--muted); }
+  .dot.on { background: var(--good); } .dot.err { background: var(--red); }
+  img { display: block; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-bottom: 8px; }
+
+  /* Benim kartım */
+  .me-top { display: flex; align-items: center; gap: 12px; }
+  .next { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .next img { width: 52px; height: 52px; border-radius: 8px; border: 2px solid var(--gold); }
+  .next .nm { font-weight: 700; font-size: 15px; }
+  .next .sub { color: var(--muted); font-size: 12px; }
+  .gold { text-align: right; }
+  .gold b { color: var(--gold); font-size: 18px; font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; margin-top: 4px; width: 90px; }
+  .bar i { display: block; height: 100%; background: var(--gold); }
+  .bar.full i { background: var(--good); }
+
+  /* Build şeridi */
+  .build { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .bi { position: relative; width: 38px; }
+  .bi img { width: 38px; height: 38px; border-radius: 6px; border: 1px solid var(--line); }
+  .bi.owned img { opacity: .35; filter: grayscale(1); }
+  .bi.owned::after { content: "✓"; position: absolute; top: 8px; left: 0; right: 0; text-align: center; color: var(--good); font-weight: 900; font-size: 18px; }
+  .bi.nx img { border: 2px solid var(--gold); }
+  .bi small { display: block; text-align: center; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .arrow { color: var(--line); font-size: 12px; }
+  .runes { display: flex; gap: 12px; margin-top: 10px; color: var(--muted); font-size: 12px; align-items: center; flex-wrap: wrap; }
+  .runes span { display: flex; align-items: center; gap: 5px; }
+  .runes img { width: 22px; height: 22px; }
+  .sit { margin-top: 10px; }
+
+  /* Tab tablosu */
+  .team { margin-bottom: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
+  .team-h { display: flex; justify-content: space-between; padding: 8px 12px; font-weight: 700; font-size: 13px; }
+  .team.ORDER .team-h { background: linear-gradient(90deg, rgba(74,163,255,.22), transparent); color: var(--blue); }
+  .team.CHAOS .team-h { background: linear-gradient(90deg, rgba(255,90,95,.22), transparent); color: var(--red); }
+  .team-h .v { color: var(--muted); font-weight: 500; }
+  .row { border-top: 1px solid var(--line); padding: 8px 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .row.me { background: rgba(200,170,110,.08); box-shadow: inset 3px 0 0 var(--gold); }
+  .row-main { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; }
+  .ch { position: relative; width: 44px; height: 44px; }
+  .ch img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); }
+  .ch .lv { position: absolute; right: -4px; bottom: -4px; background: var(--bg); border: 1px solid var(--line); border-radius: 99px; font-size: 10px; padding: 0 5px; font-weight: 700; }
+  .ch.dead img { filter: grayscale(1) brightness(.5); }
+  .ch .rs { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; color: var(--red); font-size: 15px; text-shadow: 0 0 4px #000; }
+  .who { min-width: 0; }
+  .who .cn { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who .rid { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stats { text-align: right; font-variant-numeric: tabular-nums; }
+  .stats .kda { font-weight: 700; }
+  .stats .cs { color: var(--muted); font-size: 11px; }
+  .items { display: flex; gap: 3px; margin-top: 6px; margin-left: 54px; }
+  .items .s { width: 26px; height: 26px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
+  .items .s img { width: 100%; height: 100%; }
+  .items .s.trk { border-radius: 50%; margin-left: 4px; }
+  .items .hint { margin-left: auto; font-size: 11px; color: var(--gold); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .items .hint img { width: 20px; height: 20px; border-radius: 4px; }
+  .detail { display: none; margin: 10px 0 2px 54px; }
+  .row.open .detail { display: block; }
+  .meta-line { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+
+  .empty { text-align: center; color: var(--muted); padding: 30px 12px 18px; }
+  .empty b { color: var(--text); display: block; font-size: 16px; margin-bottom: 6px; }
+  input[type=search] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin-top: 10px; }
+  .grid button { background: none; border: 0; color: var(--text); padding: 0; font-size: 10px; cursor: pointer; }
+  .grid img { width: 100%; aspect-ratio: 1; border-radius: 8px; margin-bottom: 3px; }
+  .grid .nodata img { opacity: .4; }
+  @media (max-width: 420px) { .items { margin-left: 0; } .detail { margin-left: 0; } .bar { width: 70px; } }
+  /* Maça göre öneriler */
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .chip { font-size: 10px; padding: 1px 7px; border-radius: 99px; background: rgba(200,170,110,.14); color: var(--gold); border: 1px solid rgba(200,170,110,.3); white-space: nowrap; }
+  .chip.high { background: rgba(255,90,95,.14); color: #ff8a8e; border-color: rgba(255,90,95,.35); }
+  .chip.mid { background: rgba(245,185,66,.12); color: var(--warn); border-color: rgba(245,185,66,.3); }
+  .why { margin: 8px 0 0; padding-left: 16px; color: #c4cbd6; font-size: 12.5px; }
+  .why li { margin-bottom: 3px; }
+  .sm { display: grid; grid-template-columns: 34px 1fr auto; gap: 9px; padding: 8px 0; border-top: 1px solid var(--line); align-items: start; }
+  .sm:first-child { border-top: 0; }
+  .sm img { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--line); }
+  .sm .nm { font-weight: 600; font-size: 13px; }
+  .sm .cost { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .sm .r { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .dmg { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin: 6px 0 4px; }
+  .dmg .ad { background: var(--red); } .dmg .ap { background: var(--blue); }
+  .dmg-l { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .threat { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin-top: 10px; font-size: 12px; align-items: baseline; }
+  .threat .t { color: var(--muted); }
+  .fed { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .fed b { color: var(--red); }
+  .foot { color: var(--muted); font-size: 11px; text-align: center; margin-top: 8px; }
+  .err { color: var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <h1>LoL TAB</h1>
+  <span class="pill" id="patch">…</span>
+  <span class="pill" id="crawl"><span class="dot"></span>meta</span>
+  <span class="clock" id="clock"></span>
+</header>
+<main id="app"><div class="empty">Bağlanıyor…</div></main>
+<div class="foot" id="foot"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pct = x => x == null ? '–' : Math.round(x * 100) + '%';
+const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+const POS = { TOP: 'Üst', JUNGLE: 'Orman', MIDDLE: 'Orta', BOTTOM: 'Alt', UTILITY: 'Destek' };
+const open = new Set(JSON.parse(sessionStorage.getItem('open') || '[]'));
+let browsing = null, champList = null, lastMode = null;
+
+function buildStrip(rec, showPick = true) {
+  if (!rec || !rec.build.length) return `<div class="meta-line">${rec && rec.games ? `Sadece ${rec.games} maç var, veri toplanıyor…` : 'Bu şampiyon için henüz meta verisi yok.'}</div>`;
+  const nextId = rec.next?.id;
+  const one = r => `<div class="bi ${r.owned ? 'owned' : ''} ${r.id === nextId ? 'nx' : ''}" title="${esc(r.name)}">
+      <img src="${r.icon}" alt="${esc(r.name)}" loading="lazy"><small>${showPick ? pct(r.pick) : ''}</small></div>`;
+  let h = `<div class="meta-line">${rec.games} yüksek elo maç · kazanma ${pct(rec.wr)} · sıra ≈ satın alma sırası</div>`;
+  h += `<div class="build">${rec.build.map(one).join('<span class="arrow">›</span>')}</div>`;
+  if (rec.keystone || rec.secondary) h += `<div class="runes">
+      ${rec.keystone ? `<span><img src="${rec.keystone.icon}" alt="">${esc(rec.keystone.name)} <em>${pct(rec.keystone.pick)}</em></span>` : ''}
+      ${rec.secondary ? `<span><img src="${rec.secondary.icon}" alt="">${esc(rec.secondary.name)}</span>` : ''}</div>`;
+  if (rec.situational.length) h += `<div class="sit"><div class="label">Duruma göre</div><div class="build">${rec.situational.map(one).join('')}</div></div>`;
+  return h;
+}
+
+const chipsHtml = r => r.chips?.length ? `<div class="chips">${r.chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : '';
+
+// Maça göre öneri listesi: her eşya + neden önerildiği
+function smartList(rec, { limit = 4, skipFirst = false, allReasons = false } = {}) {
+  const list = (rec?.smart || []).slice(skipFirst ? 1 : 0, (skipFirst ? 1 : 0) + limit);
+  if (!list.length) return '';
+  return list.map(r => `<div class="sm"><img src="${r.icon}" alt="" loading="lazy">
+      <div><div class="nm">${esc(r.name)}</div>${chipsHtml(r)}
+        <div class="r">${esc(allReasons ? r.reasons.join(' ') : r.reasons[0])}</div></div>
+      <div class="cost">${r.cost}</div></div>`).join('');
+}
+
+function enemyCard(sum) {
+  if (!sum) return '';
+  return `<section class="card">
+    <div class="label">Rakip analizi</div>
+    <div class="dmg"><i class="ad" style="width:${sum.ad}%"></i><i class="ap" style="width:${sum.ap}%"></i></div>
+    <div class="dmg-l"><span>Fiziksel (AD) %${sum.ad}</span><span>Büyü (AP) %${sum.ap}</span></div>
+    ${sum.chips.length ? `<div class="threat">${sum.chips.map(c => `<span class="chip ${c.lvl}">${esc(c.label)}</span>
+      <span><span>${esc(c.champs)}</span> <span class="t">→ ${esc(c.text)}</span></span>`).join('')}</div>` : ''}
+    ${sum.fed ? `<div class="fed">En tehlikeli: <b>${esc(sum.fed.name)} ${sum.fed.k}/${sum.fed.d}/${sum.fed.a}</b></div>` : ''}
+  </section>`;
+}
+
+function meCard(me) {
+  if (!me) return '';
+  const n = me.rec.next;
+  const ratio = n ? Math.min(1, me.gold / n.cost) : 0;
+  return `<section class="card">
+    <div class="label">Sıradaki eşyan · ${esc(me.champName)}</div>
+    <div class="me-top">
+      <div class="next">${n ? `<img src="${n.icon}" alt=""><div><div class="nm">${esc(n.name)}</div>
+        <div class="sub">${n.cost} altın</div>${chipsHtml(n)}</div>`
+        : `<div class="sub">${me.rec.games ? 'Build tamamlandı 🎉' : 'Meta verisi henüz yok'}</div>`}</div>
+      <div class="gold"><b>${me.gold}</b><div class="bar ${ratio >= 1 ? 'full' : ''}"><i style="width:${ratio * 100}%"></i></div>
+        <div class="sub" style="font-size:11px;color:var(--muted)">${n ? (ratio >= 1 ? 'Alabilirsin!' : `${n.cost - me.gold} eksik`) : ''}</div></div>
+    </div>
+    ${n?.reasons ? `<ul class="why">${n.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${me.rec.smart?.length > 1 ? `<div class="label" style="margin-top:14px">Bu maça göre diğer öneriler</div>${smartList(me.rec, { skipFirst: true })}` : ''}
+    <div class="label" style="margin-top:14px">Meta build</div>
+    ${buildStrip(me.rec)}
+  </section>`;
+}
+
+function row(p) {
+  const key = p.riotId + p.champ;
+  const slots = [0, 1, 2, 3, 4, 5].map(i => p.items.find(it => it.slot === i));
+  const trinket = p.items.find(it => it.slot === 6);
+  const s = it => `<div class="s">${it ? `<img src="${it.icon}" alt="${esc(it.name)}" loading="lazy">` : ''}</div>`;
+  const n = p.rec.next;
+  return `<div class="row ${p.isMe ? 'me' : ''} ${open.has(key) ? 'open' : ''}" data-key="${esc(key)}">
+    <div class="row-main">
+      <div class="ch ${p.dead ? 'dead' : ''}"><img src="${p.icon}" alt="">${p.dead ? `<div class="rs">${p.respawn}</div>` : ''}<span class="lv">${p.level}</span></div>
+      <div class="who"><div class="cn">${esc(p.champName)}</div><div class="rid">${esc(p.riotId)}${p.position ? ' · ' + (POS[p.position] || p.position) : ''}</div></div>
+      <div class="stats"><div class="kda">${p.k}/${p.d}/${p.a}</div><div class="cs">${p.cs} CS · ${Math.round(p.value / 100) / 10}k</div></div>
+    </div>
+    <div class="items">${slots.map(s).join('')}<div class="s trk">${trinket ? `<img src="${trinket.icon}" alt="">` : ''}</div>
+      ${n ? `<span class="hint">sonraki <img src="${n.icon}" alt="${esc(n.name)}"></span>` : ''}</div>
+    <div class="detail">${p.rec.smart?.length ? `<div class="label">Bu maça göre</div>${smartList(p.rec, { limit: 3 })}<div class="label" style="margin-top:10px">Meta build</div>` : ''}${buildStrip(p.rec)}</div>
+  </div>`;
+}
+
+function team(id, t, mine) {
+  return `<section class="team ${id}">
+    <div class="team-h"><span>${mine ? 'Takımın' : 'Rakip'} · ${t.kills} öldürme</span><span class="v">${(t.value / 1000).toFixed(1)}k eşya değeri</span></div>
+    ${t.players.map(row).join('')}</section>`;
+}
+
+async function renderBrowse() {
+  if (!champList) champList = await (await fetch('/api/champs')).json();
+  if (browsing) {
+    const d = await (await fetch('/api/champ?id=' + encodeURIComponent(browsing))).json();
+    $('#app').innerHTML = `<section class="card"><div class="me-top" style="margin-bottom:12px">
+        <img src="${d.icon}" style="width:48px;height:48px;border-radius:50%"><div style="flex:1"><b>${esc(d.name)}</b>
+        <div class="sub" style="color:var(--muted);font-size:12px">Yama meta build'i</div></div>
+        <button id="back" class="pill" style="background:none;cursor:pointer;color:var(--text)">‹ Geri</button></div>
+        ${buildStrip(d.rec)}</section>`;
+    $('#back').onclick = () => { browsing = null; renderBrowse(); };
+    return;
+  }
+  const q = $('#q')?.value || '';
+  if (!$('#q')) {
+    $('#app').innerHTML = `<div class="empty"><b>Oyunda değilsin</b>Maç başlayınca tab ekranı otomatik açılır. Bu sırada şampiyon build'lerine bakabilirsin.</div>
+      <input type="search" id="q" placeholder="Şampiyon ara…" autocomplete="off"><div class="grid" id="grid"></div>`;
+    $('#q').oninput = drawGrid;
+    $('#grid').onclick = e => { const b = e.target.closest('button'); if (b) { browsing = b.dataset.id; renderBrowse(); } };
+  }
+  drawGrid();
+}
+function drawGrid() {
+  const q = ($('#q').value || '').toLocaleLowerCase('tr');
+  const list = champList.filter(c => c.name.toLocaleLowerCase('tr').includes(q)).sort((a, b) => b.games - a.games || a.name.localeCompare(b.name, 'tr'));
+  $('#grid').innerHTML = list.map(c => `<button data-id="${c.id}" class="${c.games < 3 ? 'nodata' : ''}"><img src="${c.icon}" alt="" loading="lazy">${esc(c.name)}</button>`).join('');
+}
+
+async function tick() {
+  let s;
+  try { s = await (await fetch('/api/state', { cache: 'no-store' })).json(); }
+  catch { $('#foot').innerHTML = '<span class="err">Sunucuya ulaşılamıyor — bilgisayardaki uygulama açık mı?</span>'; return; }
+  $('#patch').textContent = 'Yama ' + (s.patch || '…') + (s.mock ? ' · MOCK' : '');
+  const c = s.crawler;
+  $('#crawl').innerHTML = `<span class="dot ${c.error || /durdu|kapalı/.test(c.status) ? 'err' : 'on'}"></span>${c.matches} maç`;
+  $('#crawl').title = c.status + (c.error ? ' — ' + c.error : '');
+  $('#foot').textContent = `Meta: ${c.status} · ${c.champs} şampiyon${c.error ? ' · ' + c.error : ''}`;
+
+  if (s.status !== 'ingame') {
+    $('#clock').textContent = '';
+    if (lastMode !== 'browse') { lastMode = 'browse'; $('#app').innerHTML = ''; }
+    if (s.status === 'loading') { $('#app').innerHTML = '<div class="empty">Veriler yükleniyor…</div>'; lastMode = null; return; }
+    if (!$('#q') && !browsing) renderBrowse();
+    return;
+  }
+  lastMode = 'game';
+  $('#clock').textContent = mmss(s.game.time);
+  const other = s.myTeam === 'ORDER' ? 'CHAOS' : 'ORDER';
+  $('#app').innerHTML = meCard(s.me) + enemyCard(s.teams[s.myTeam].enemySummary) + team(s.myTeam, s.teams[s.myTeam], true) + team(other, s.teams[other], false);
+}
+
+$('#app').addEventListener('click', e => {
+  const r = e.target.closest('.row'); if (!r) return;
+  const k = r.dataset.key;
+  open.has(k) ? open.delete(k) : open.add(k);
+  r.classList.toggle('open');
+  sessionStorage.setItem('open', JSON.stringify([...open]));
+});
+
+// Ekran kararmasın (destekleyen tarayıcılarda)
+async function wake() { try { await navigator.wakeLock?.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && wake());
+wake();
+
+tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>
